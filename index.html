@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#FAF6EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>RD Collection</title>
+<style>
+  :root {
+    --bg: #FAF6EF;
+    --surface: #FFFFFF;
+    --ink: #2A2521;
+    --ink-soft: #6B6259;
+    --ink-faint: #A39A8C;
+    --brand: #8C2F22;
+    --brand-soft: #F3DED7;
+    --paid: #3F7A52;
+    --paid-soft: #E3EFE3;
+    --pending: #C97D3B;
+    --pending-soft: #FBEADA;
+    --overdue: #B23A2F;
+    --overdue-soft: #F8E0DC;
+    --line: #E7E0D4;
+    --radius: 14px;
+    --serif: Georgia, Cambria, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    padding-bottom: 96px;
+    position: relative;
+  }
+
+  /* ---- Header ---- */
+  header {
+    padding: 20px 18px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .stamp {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px dashed var(--brand);
+    color: var(--brand);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    transform: rotate(-6deg);
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .stamp span { font-size: 14px; }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin: 0;
+    color: var(--ink);
+  }
+  .tagline {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ---- Month nav ---- */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 4px 18px 14px;
+  }
+  .month-nav button {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    color: var(--brand);
+    cursor: pointer;
+  }
+  .month-nav button:disabled { opacity: 0.35; cursor: default; }
+  #monthLabel {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 150px;
+    text-align: center;
+  }
+
+  /* ---- Summary ---- */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 18px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+  }
+  .card-label {
+    display: block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .card-value {
+    display: block;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .paid-card .card-value { color: var(--paid); }
+  .pending-card .card-value { color: var(--pending); }
+
+  .progress-track {
+    margin: 10px 18px 0;
+    height: 6px;
+    border-radius: 4px;
+    background: var(--pending-soft);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--paid);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* ---- Controls ---- */
+  .controls {
+    padding: 16px 18px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 15px;
+    color: var(--ink);
+  }
+  #searchInput:focus-visible { outline: 2px solid var(--brand); }
+
+  .filter-tabs { display: flex; gap: 8px; }
+  .tab {
+    flex: 1;
+    padding: 8px 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--brand);
+    color: #fff;
+    border-color: var(--brand);
+  }
+
+  /* ---- List ---- */
+  .customer-list {
+    list-style: none;
+    margin: 10px 18px 0;
+    padding: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .cust-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cust-row:last-child { border-bottom: none; }
+
+  .paid-toggle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--pending);
+    background: var(--pending-soft);
+    color: var(--pending);
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .is-paid .paid-toggle {
+    border-color: var(--paid);
+    background: var(--paid-soft);
+    color: var(--paid);
+  }
+  .is-overdue .paid-toggle {
+    border-color: var(--overdue);
+    background: var(--overdue-soft);
+    color: var(--overdue);
+  }
+
+  .cust-info { flex: 1; min-width: 0; cursor: pointer; }
+  .cust-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cust-meta {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+  .is-overdue .cust-meta { color: var(--overdue); font-weight: 600; }
+  .is-paid .cust-meta { color: var(--paid); }
+
+  .cust-amount {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    margin: 30px 18px;
+    padding: 30px 20px;
+    text-align: center;
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--ink-soft);
+  }
+  .empty-state strong { display: block; color: var(--ink); font-family: var(--serif); font-size: 16px; margin-bottom: 6px; }
+
+  /* ---- Floating button ---- */
+  .fab {
+    position: fixed;
+    bottom: 78px;
+    right: calc(50% - 240px + 18px);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 26px;
+    border: none;
+    box-shadow: 0 6px 16px rgba(140, 47, 34, 0.35);
+    cursor: pointer;
+    z-index: 20;
+  }
+  @media (max-width: 480px) {
+    .fab { right: 18px; }
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: center;
+  }
+  .bottom-bar button {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+
+  /* ---- Modal ---- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 37, 33, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-overlay[hidden] {
+    display: none;
+  }
+  .modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 18px 18px 0 0;
+    padding: 22px 20px 26px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .modal h2 {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin: 0 0 16px;
+  }
+  .modal label {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .modal input {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .modal input:focus-visible { outline: 2px solid var(--brand); }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .modal-actions .primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .modal-actions .danger { background: var(--overdue-soft); color: var(--overdue); border-color: var(--overdue-soft); flex-basis: 100%; }
+
+  .more-sheet button {
+    width: 100%;
+    text-align: left;
+    padding: 13px 6px;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .more-sheet button:last-of-type { border-bottom: none; }
+  .more-sheet .hint { font-size: 11.5px; color: var(--ink-faint); display: block; margin-top: 2px; }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+    cursor: pointer;
+  }
+  .history-row:last-child { border-bottom: none; }
+  #historyList { list-style: none; margin: 0 0 16px; padding: 0; }
+
+  .tips p { font-size: 14px; line-height: 1.55; color: var(--ink); margin: 0 0 12px; }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 13.5px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 80;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <div class="stamp">RD<span>•</span>COLLECT</div>
+      <div>
+        <h1>RD Collection</h1>
+        <p class="tagline">Who's paid this month</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="tipsBtn" aria-label="Help">?</button>
+  </header>
+
+  <div class="month-nav">
+    <button id="prevMonthBtn" aria-label="Previous month">‹</button>
+    <span id="monthLabel">—</span>
+    <button id="nextMonthBtn" aria-label="Next month">›</button>
+  </div>
+
+  <div class="summary">
+    <div class="card paid-card">
+      <span class="card-label">Collected</span>
+      <span class="card-value" id="collectedAmt">₹0</span>
+      <span class="card-sub" id="collectedCount">0 of 0 paid</span>
+    </div>
+    <div class="card pending-card">
+      <span class="card-label">Pending</span>
+      <span class="card-value" id="pendingAmt">₹0</span>
+      <span class="card-sub" id="pendingCount">0 people</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="Search by name…" autocomplete="off">
+    <div class="filter-tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="pending">Pending</button>
+      <button class="tab" data-filter="paid">Paid</button>
+    </div>
+  </div>
+
+  <ul class="customer-list" id="customerList"></ul>
+  <div class="empty-state" id="emptyState" hidden>
+    <strong>No customers here yet</strong>
+    Tap the + button to add the first person to track this month.
+  </div>
+
+  <button class="fab" id="addBtn" aria-label="Add customer">+</button>
+
+  <div class="bottom-bar">
+    <button id="menuBtn">⋯ More</button>
+  </div>
+
+  <!-- Add/Edit customer modal -->
+  <div class="modal-overlay" id="customerModal" hidden>
+    <div class="modal">
+      <h2 id="modalTitle">Add customer</h2>
+      <label>Name
+        <input id="custName" type="text" placeholder="e.g. Ramesh Kumar">
+      </label>
+      <label>Monthly amount (₹)
+        <input id="custAmount" type="number" inputmode="numeric" placeholder="e.g. 2000">
+      </label>
+      <label>Phone (optional)
+        <input id="custPhone" type="tel" placeholder="e.g. 98765 43210">
+      </label>
+      <label>Due day of month, 1–31 (optional)
+        <input id="custDueDay" type="number" min="1" max="31" placeholder="e.g. 10">
+      </label>
+      <label>Notes (optional)
+        <input id="custNotes" type="text" placeholder="Anything worth remembering">
+      </label>
+      <div class="modal-actions">
+        <button class="danger" id="deleteCustBtn" hidden>Remove customer</button>
+        <button id="cancelModalBtn">Cancel</button>
+        <button class="primary" id="saveCustBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- More sheet -->
+  <div class="modal-overlay" id="moreSheet" hidden>
+    <div class="modal more-sheet">
+      <h2>More</h2>
+      <button id="newMonthBtn">Start new month<span class="hint">Carries forward everyone's amount, resets paid status</span></button>
+      <button id="historyBtn">View past months</button>
+      <button id="exportBtn">Backup data<span class="hint">Downloads a file you can keep safe</span></button>
+      <button id="importTrigger">Restore from backup<span class="hint">Replaces current data with a backup file</span></button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="closeMoreBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History modal -->
+  <div class="modal-overlay" id="historyModal" hidden>
+    <div class="modal">
+      <h2>Past months</h2>
+      <ul id="historyList"></ul>
+      <div class="modal-actions">
+        <button id="closeHistoryBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips modal -->
+  <div class="modal-overlay" id="tipsModal" hidden>
+    <div class="modal tips">
+      <h2>How to use this</h2>
+      <p>Tap the circle next to a name to mark them paid. Tap it again if you made a mistake.</p>
+      <p>Tap a person's name to edit their amount, phone, or due day, or to remove them.</p>
+      <p>Use Search to find someone fast when you're standing at their door.</p>
+      <p>At the start of a new month, go to More → Start new month. Everyone's amount carries forward and their paid status resets.</p>
+      <p>Back up your data from More → Backup data, and keep that file somewhere safe — it's the only copy outside this phone.</p>
+      <div class="modal-actions">
+        <button id="closeTipsBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "rdCollectionTrackerData_v1";
+  var state = null;
+  var currentFilter = "all";
+  var editingId = null;
+
+  // ---------- Persistence ----------
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.customers && parsed.months) return parsed;
+      }
+    } catch (e) {
+      console.error("Failed to load saved data", e);
+    }
+    return { customers: [], months: {}, currentMonthKey: null };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast("Could not save — storage might be full.");
+    }
+  }
+
+  // ---------- Helpers ----------
+  function todayMonthKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+
+  function formatMonthLabel(key) {
+    var parts = key.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, 1);
+    return d.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  }
+
+  function formatCurrency(n) {
+    return "₹" + Math.round(n || 0).toLocaleString("en-IN");
+  }
+
+  function formatDateShort(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  function sortedMonthKeys() {
+    return Object.keys(state.months).sort();
+  }
+
+  function ensureMonth(key) {
+    if (!state.months[key]) state.months[key] = { entries: {} };
+    state.customers
+      .filter(function (c) { return c.active; })
+      .forEach(function (c) {
+        if (!state.months[key].entries[c.id]) {
+          state.months[key].entries[c.id] = { paid: false, datePaid: null, amount: c.amount };
+        }
+      });
+  }
+
+  function isOverdue(c, entry, key) {
+    if (entry.paid || !c.dueDay) return false;
+    var tk = todayMonthKey();
+    if (key < tk) return true;
+    if (key > tk) return false;
+    return new Date().getDate() > c.dueDay;
+  }
+
+  // ---------- Toast ----------
+  var toastTimer = null;
+  function showToast(msg) {
+    var toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.hidden = false;
+    requestAnimationFrame(function () { toast.classList.add("show"); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove("show");
+      setTimeout(function () { toast.hidden = true; }, 200);
+    }, 2200);
+  }
+
+  // ---------- Rendering ----------
+  function render() {
+    ensureMonth(state.currentMonthKey);
+
+    var keys = sortedMonthKeys();
+    var idx = keys.indexOf(state.currentMonthKey);
+    document.getElementById("monthLabel").textContent = formatMonthLabel(state.currentMonthKey);
+    document.getElementById("prevMonthBtn").disabled = idx <= 0;
+    document.getElementById("nextMonthBtn").disabled = idx >= keys.length - 1;
+
+    var entries = state.months[state.currentMonthKey].entries;
+    var custs = state.customers.filter(function (c) { return c.active && entries[c.id]; });
+
+    var collected = 0, pending = 0, paidCount = 0;
+    custs.forEach(function (c) {
+      var e = entries[c.id];
+      if (e.paid) { collected += e.amount; paidCount++; }
+      else { pending += e.amount; }
+    });
+    var total = custs.length;
+
+    document.getElementById("collectedAmt").textContent = formatCurrency(collected);
+    document.getElementById("collectedCount").textContent = paidCount + " of " + total + " paid";
+    document.getElementById("pendingAmt").textContent = formatCurrency(pending);
+    var pendingPeople = total - paidCount;
+    document.getElementById("pendingCount").textContent = pendingPeople + (pendingPeople === 1 ? " person" : " people");
+    document.getElementById("progressFill").style.width = total ? ((paidCount / total) * 100) + "%" : "0%";
+
+    // filter + search
+    var term = document.getElementById("searchInput").value.trim().toLowerCase();
+    var list = custs.filter(function (c) {
+      if (term && c.name.toLowerCase().indexOf(term) === -1) return false;
+      var e = entries[c.id];
+      if (currentFilter === "paid" && !e.paid) return false;
+      if (currentFilter === "pending" && e.paid) return false;
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      var ea = entries[a.id], eb = entries[b.id];
+      if (ea.paid !== eb.paid) return ea.paid ? 1 : -1;
+      var oa = isOverdue(a, ea, state.currentMonthKey), ob = isOverdue(b, eb, state.currentMonthKey);
+      if (oa !== ob) return oa ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    var ul = document.getElementById("customerList");
+    var emptyState = document.getElementById("emptyState");
+
+    if (list.length === 0) {
+      ul.innerHTML = "";
+      emptyState.hidden = false;
+      emptyState.querySelector("strong").textContent = custs.length === 0 ? "No customers here yet" : "No matches";
+      emptyState.lastChild.textContent = custs.length === 0
+        ? "Tap the + button to add the first person to track this month."
+        : "Try a different search or filter.";
+    } else {
+      emptyState.hidden = true;
+      ul.innerHTML = list.map(function (c) {
+        var e = entries[c.id];
+        var overdue = isOverdue(c, e, state.currentMonthKey);
+        var rowClass = e.paid ? "is-paid" : (overdue ? "is-overdue" : "is-pending");
+        var meta = e.paid ? "Paid " + formatDateShort(e.datePaid) : (overdue ? "Overdue" : "Pending");
+        return (
+          '<li class="cust-row ' + rowClass + '">' +
+          '<button class="paid-toggle" data-id="' + c.id + '" aria-label="' + (e.paid ? "Mark as pending" : "Mark as paid") + '">' + (e.paid ? "✓" : "") + "</button>" +
+          '<div class="cust-info" data-id="' + c.id + '">' +
+          '<span class="cust-name">' + escapeHtml(c.name) + "</span>" +
+          '<span class="cust-meta">' + meta + "</span>" +
+          "</div>" +
+          '<span class="cust-amount">' + formatCurrency(e.amount) + "</span>" +
+          "</li>"
+        );
+      }).join("");
+    }
+  }
+
+  // ---------- Customer modal ----------
+  function openAddModal() {
+    editingId = null;
+    document.getElementById("modalTitle").textContent = "Add customer";
+    document.getElementById("custName").value = "";
+    document.getElementById("custAmount").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("custDueDay").value = "";
+    document.getElementById("custNotes").value = "";
+    document.getElementById("deleteCustBtn").hidden = true;
+    document.getElementById("customerModal").hidden = false;
+  }
+
+  function openEditModal(id) {
+    var c = state.customers.find(function (c) { return c.id === id; });
+    if (!c) return;
+    editingId = id;
+    document.getElementById("modalTitle").textContent = "Edit customer";
+    document.getElementById("custName").value = c.name;
+    document.getElementById("custAmount").value = c.amount;
+    document.getElementById("custPhone").value = c.phone || "";
+    document.getElementById("custDueDay").value = c.dueDay || "";
+    document.getElementById("custNotes").value = c.notes || "";
+    document.getElementById("deleteCustBtn").hidden = false;
+    document.getElementById("customerModal").hidden = false;
+  }
+
+  function closeCustomerModal() {
+    document.getElementById("customerModal").hidden = true;
+    editingId = null;
+  }
+
+  function saveCustomer() {
+    var name = document.getElementById("custName").value.trim();
+    var amount = parseFloat(document.getElementById("custAmount").value);
+    if (!name) { alert("Please enter a name."); return; }
+    if (!amount || amount <= 0) { alert("Please enter a valid monthly amount."); return; }
+    var phone = document.getElementById("custPhone").value.trim();
+    var dueDayRaw = document.getElementById("custDueDay").value;
+    var dueDay = dueDayRaw ? Math.min(31, Math.max(1, parseInt(dueDayRaw, 10))) : null;
+    var notes = document.getElementById("custNotes").value.trim();
+
+    if (editingId) {
+      var c = state.customers.find(function (c) { return c.id === editingId; });
+      c.name = name; c.amount = amount; c.phone = phone; c.dueDay = dueDay; c.notes = notes;
+      var entry = state.months[state.currentMonthKey].entries[c.id];
+      if (entry && !entry.paid) entry.amount = amount;
+      showToast("Updated " + name + ".");
+    } else {
+      var id = "c" + Date.now() + Math.random().toString(36).slice(2, 7);
+      state.customers.push({
+        id: id, name: name, amount: amount, phone: phone, dueDay: dueDay,
+        notes: notes, active: true, createdAt: new Date().toISOString()
+      });
+      ensureMonth(state.currentMonthKey);
+      showToast(name + " added.");
+    }
+    saveState();
+    closeCustomerModal();
+    render();
+  }
+
+  function deleteCustomer() {
+    if (!editingId) return;
+    var c = state.customers.find(function (c) { return c.id === editingId; });
+    if (!c) return;
+    if (!confirm("Remove " + c.name + "? Past records stay, but they won't show up in new months.")) return;
+    c.active = false;
+    var entry = state.months[state.currentMonthKey].entries[c.id];
+    if (entry && !entry.paid) delete state.months[state.currentMonthKey].entries[c.id];
+    saveState();
+    closeCustomerModal();
+    render();
+    showToast("Removed " + c.name + ".");
+  }
+
+  function togglePaid(id) {
+    var entry = state.months[state.currentMonthKey].entries[id];
+    if (!entry) return;
+    var c = state.customers.find(function (c) { return c.id === id; });
+    entry.paid = !entry.paid;
+    entry.datePaid = entry.paid ? new Date().toISOString() : null;
+    saveState();
+    render();
+    showToast((c ? c.name : "Customer") + (entry.paid ? " marked paid." : " marked pending."));
+  }
+
+  // ---------- Month navigation ----------
+  function goToMonth(offset) {
+    var keys = sortedMonthKeys();
+    var idx = keys.indexOf(state.currentMonthKey);
+    var newIdx = idx + offset;
+    if (newIdx < 0 || newIdx >= keys.length) return;
+    state.currentMonthKey = keys[newIdx];
+    saveState();
+    render();
+  }
+
+  function startNewMonth() {
+    var keys = sortedMonthKeys();
+    var latestKey = keys[keys.length - 1];
+    var entries = (state.months[latestKey] || { entries: {} }).entries;
+    var pendingCount = Object.keys(entries).filter(function (id) { return !entries[id].paid; }).length;
+    var msg = pendingCount > 0
+      ? pendingCount + " customer(s) are still pending in " + formatMonthLabel(latestKey) + ". Start a new month anyway?"
+      : "Start a new month after " + formatMonthLabel(latestKey) + "?";
+    if (!confirm(msg)) return;
+
+    var parts = latestKey.split("-").map(Number);
+    var y = parts[0], m = parts[1] + 1;
+    if (m > 12) { m = 1; y += 1; }
+    var newKey = y + "-" + String(m).padStart(2, "0");
+    if (state.months[newKey]) { showToast("That month already exists."); }
+    ensureMonth(newKey);
+    state.currentMonthKey = newKey;
+    saveState();
+    render();
+    closeMoreSheet();
+    showToast("Started " + formatMonthLabel(newKey) + ".");
+  }
+
+  // ---------- History ----------
+  function renderHistory() {
+    var keys = sortedMonthKeys().slice().reverse();
+    var list = document.getElementById("historyList");
+    list.innerHTML = keys.map(function (k) {
+      var entries = state.months[k].entries;
+      var vals = Object.keys(entries).map(function (id) { return entries[id]; });
+      var collected = vals.filter(function (e) { return e.paid; }).reduce(function (s, e) { return s + e.amount; }, 0);
+      var total = vals.reduce(function (s, e) { return s + e.amount; }, 0);
+      return '<li class="history-row" data-key="' + k + '"><span>' + formatMonthLabel(k) + "</span><span>" + formatCurrency(collected) + " / " + formatCurrency(total) + "</span></li>";
+    }).join("");
+  }
+
+  function closeMoreSheet() { document.getElementById("moreSheet").hidden = true; }
+
+  // ---------- Backup / restore ----------
+  function downloadBackup() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var today = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "rd-collection-backup-" + today + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Backup downloaded.");
+  }
+
+  function importBackup(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data || !data.customers || !data.months) throw new Error("bad format");
+        if (!confirm("This will replace all current data with the backup. Continue?")) return;
+        state = data;
+        if (!state.currentMonthKey) state.currentMonthKey = todayMonthKey();
+        ensureMonth(state.currentMonthKey);
+        saveState();
+        render();
+        closeMoreSheet();
+        showToast("Backup restored.");
+      } catch (err) {
+        showToast("Could not read that file — make sure it's a backup from this app.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Init & events ----------
+  function init() {
+    state = loadState();
+    if (!state.currentMonthKey) state.currentMonthKey = todayMonthKey();
+    ensureMonth(state.currentMonthKey);
+    saveState();
+    render();
+
+    document.getElementById("prevMonthBtn").addEventListener("click", function () { goToMonth(-1); });
+    document.getElementById("nextMonthBtn").addEventListener("click", function () { goToMonth(1); });
+
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        currentFilter = tab.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("customerList").addEventListener("click", function (e) {
+      var toggleBtn = e.target.closest(".paid-toggle");
+      if (toggleBtn) { togglePaid(toggleBtn.dataset.id); return; }
+      var info = e.target.closest(".cust-info");
+      if (info) { openEditModal(info.dataset.id); }
+    });
+
+    document.getElementById("addBtn").addEventListener("click", openAddModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeCustomerModal);
+    document.getElementById("saveCustBtn").addEventListener("click", saveCustomer);
+    document.getElementById("deleteCustBtn").addEventListener("click", deleteCustomer);
+
+    document.getElementById("menuBtn").addEventListener("click", function () { document.getElementById("moreSheet").hidden = false; });
+    document.getElementById("closeMoreBtn").addEventListener("click", closeMoreSheet);
+    document.getElementById("newMonthBtn").addEventListener("click", startNewMonth);
+    document.getElementById("exportBtn").addEventListener("click", downloadBackup);
+    document.getElementById("importTrigger").addEventListener("click", function () { document.getElementById("importFile").click(); });
+    document.getElementById("importFile").addEventListener("change", function (e) {
+      var file = e.target.files[0];
+      if (file) importBackup(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("historyBtn").addEventListener("click", function () {
+      renderHistory();
+      closeMoreSheet();
+      document.getElementById("historyModal").hidden = false;
+    });
+    document.getElementById("closeHistoryBtn").addEventListener("click", function () { document.getElementById("historyModal").hidden = true; });
+    document.getElementById("historyList").addEventListener("click", function (e) {
+      var row = e.target.closest(".history-row");
+      if (!row) return;
+      state.currentMonthKey = row.dataset.key;
+      saveState();
+      render();
+      document.getElementById("historyModal").hidden = true;
+    });
+
+    document.getElementById("tipsBtn").addEventListener("click", function () { document.getElementById("tipsModal").hidden = false; });
+    document.getElementById("closeTipsBtn").addEventListener("click", function () { document.getElementById("tipsModal").hidden = true; });
+
+    [["customerModal"], ["moreSheet"], ["historyModal"], ["tipsModal"]].forEach(function (arr) {
+      document.getElementById(arr[0]).addEventListener("click", function (e) {
+        if (e.target === e.currentTarget) e.currentTarget.hidden = true;
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("service-worker.js").catch(function (err) {
+        console.error("Service worker registration failed", err);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
